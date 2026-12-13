@@ -1,6 +1,18 @@
 LOCALES := clashogram/locales
 POT := $(LOCALES)/messages.pot
 VERSION = $(shell uv run python -c 'import clashogram; print(clashogram.__version__)')
+# Resolve a ruff that actually runs, in order:
+#  - one already on PATH (nix develop provides it)
+#  - nixpkgs via nix run: NixOS refuses to execute the binary uvx
+#    downloads (dynamically linked against generic Linux)
+#  - uvx everywhere else
+RUFF := $(shell if command -v ruff >/dev/null 2>&1; then \
+	              echo ruff; \
+	            elif grep -qs "^ID=nixos" /etc/os-release && command -v nix >/dev/null 2>&1; then \
+	              echo "nix run nixpkgs\#ruff --"; \
+	            else \
+	              echo "uvx ruff"; \
+	            fi)
 IMAGE ?= mehdisadeghi/clashogram
 NS ?= clashogram
 HOST ?= mail
@@ -21,7 +33,7 @@ help:
 	@grep -E '^[a-z0-9-]+:' Makefile | cut -d: -f1
 
 lint:
-	uvx ruff check .
+	$(RUFF) check .
 
 test:
 	uv run --extra test pytest
@@ -57,9 +69,8 @@ deploy: docker
 	ssh $(HOST) 'docker pull $(IMAGE):latest && docker rm -f $(CONTAINER); docker run -d $(RUN_ARGS)'
 
 # Each release-* target bumps clashogram/__init__.py, runs make verify,
-# commits "Release vX.Y.Z" and creates the annotated tag.
-# On NixOS run these inside `nix develop`: the uvx ruff fallback cannot
-# execute there, and verify fails before anything is touched.
+# commits "Release vX.Y.Z" and creates the annotated tag. Verify runs
+# first: a failing lint aborts before anything is touched.
 release-patch:
 	@scripts/release.sh patch
 

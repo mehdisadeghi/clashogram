@@ -1,4 +1,5 @@
 build
+result
 *.sublime-workspace
 __pycache__
 .coverage

@@ -1,7 +1,7 @@
 Multi-clan subscriptions operated over Telegram
 ===============================================
 
-:Status: draft
+:Status: implemented
 :Date: 2026-08-21
 :ADRs: `0008 <../adr/0008-the-bot-is-the-control-plane.rst>`_,
        `0009 <../adr/0009-keep-the-war-archive-off-by-default.rst>`_,
@@ -20,6 +20,9 @@ Non-goals
 Per-clan language. The process renders every message in the locale it was
 started with and this instance is ``fa_IR``. Deferred deliberately; see the
 consequences in ADR 0008.
+
+(Superseded: per-chat language selection shipped later — see ADR 0011
+and ``/lang``.)
 
 A public instance. Requests are refused unless the operator opens them, and
 approving one is always a manual act.

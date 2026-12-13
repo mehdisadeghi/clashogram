@@ -1,6 +1,6 @@
 """Clash of Clans war monitoring for telegram channels."""
 
-__version__ = '0.10.0'
+__version__ = '0.10.1'
 
 from .__main__ import (
     export_wars,

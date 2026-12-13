@@ -5,7 +5,7 @@
 clashogram |Build Status| |Pypi status| |Container|
 ===================================================
 
-Clash of Clans war moniting for telegram channels.
+Clash of Clans war monitoring for telegram channels.
 
     NOTE: Clash of Clans API data is always 10 minutes behind the game
     events. This is not a bug in this program.
@@ -101,27 +101,21 @@ Starting The Program
 Now we can proceed with starting the program. Run the following command to install and start the program::
 
     $ pip install clashogram
-    $ clashogram --coc-token <COC_API_TOKEN> --clan-tag <CLAN_TAG> --bot-token <TELEGRAM_BOT_TOKEN> --chat-id <CHAT_ID> --forever
+    $ clashogram --coc-token <COC_API_TOKEN> --clan-tag <CLAN_TAG> --bot-token <TELEGRAM_BOT_TOKEN> --chat-id <CHAT_ID>
 
     NOTE: Remember that channel names begin with ``@`` and chat_ids are numbers (often negative).
 
 
 If you don't want attack updates in your channel add ``--mute-attacks`` to the above command.
 
-In order to have messages in a different locale do the following and
-then run the program::
+In order to have messages in a different locale do the following:
+somebody who runs the chat sends ``/lang`` in it and picks one::
 
-    $ export LANGUAGE=<LANGUAGE_CODE>
     # This is for Persian
-    $ export LANGUAGE=fa
+    /lang fa_IR
 
-Or do it in one step::
-
-    $ LANGUAGE=fa clashogram --coc-token <COC_API_TOKEN> --clan-tag <CLAN_TAG> --bot-token <TELEGRAM_BOT_TOKEN> --chat-id <CHAT_ID>
-
-Setting Language on Windows
-~~~~~~~~~~~~~~~~~~~~~~~~~~~
-Make sure to run ``set LANGUAGE=<your_lang_code_here>`` on windows before running the program.
+The languages are ``en`` (English), ``fa_IR`` (فارسی) and ``ru``
+(Русский). The default is English.
 
 Run as a service
 ~~~~~~~~~~~~~~~~
@@ -154,7 +148,10 @@ Upgrading an older warlog
 The warlog is a sqlite database now. Import an older one once before the
 first run, otherwise the current war gets announced again::
 
-    $ clashogram-import warlog.db warlog-new.db
+    $ clashogram-import warlog.db warlog-new.db <CHAT_ID>
+
+``<CHAT_ID>`` is the chat the old warlog was sent to, because delivery
+is now recorded per chat.
 
 See `UPGRADING.rst <UPGRADING.rst>`__ if you run under docker.
 
@@ -168,17 +165,16 @@ somewhere else.
 Fork and clone the repository and send a PR. Make sure tests pass
 beforehand::
 
-    python -m unittest discover
+    uv run --extra test pytest
 
-Or with ``py.test``::
+Or with ``make``::
 
-    pip install pytest
-    py.test tests.py
+    make verify
 
 I18N
 ----
 
-In order toadd or update a new language catalog do the following::
+In order to add or update a new language catalog do the following::
 
     pip install babel # Install the babel i18n tool first.
 
@@ -189,14 +185,12 @@ In order toadd or update a new language catalog do the following::
 
 For example::
 
-    pybabel init -i clashogram/locales/messages.pot -d clashogram/locales -l fa
-    pybabel update -i clashogram/locales/messages.pot -d clashogram/locales -l fa
+    pybabel init -i clashogram/locales/messages.pot -d clashogram/locales -l fa_IR
+    pybabel update -i clashogram/locales/messages.pot -d clashogram/locales -l fa_IR
 
 In case of adding new messages extract them and compile again::
 
-    pybabel extract clashogram/ -o clashogram/locales/messages.pot --project Clashogram --version 0.6.0
-    pybabel update -i clashogram/locales/messages.pot -d clashogram/locales
-    pybabel compile -d clashogram/locales
+    make i18n
 
 For more information on internationalization see
 `Babel <http://babel.pocoo.org/en/latest/setup.html>`__.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""clashogram - Clash of Clans war moniting for telegram channels."""
+"""clashogram - Clash of Clans war monitoring for telegram channels."""
 import json
 import logging
 

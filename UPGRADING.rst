@@ -16,7 +16,7 @@ With the data volume mounted at ``/data``::
 
     $ docker run --rm -v /path/to/volume:/data \
         --entrypoint clashogram-import mehdisadeghi/clashogram:latest \
-        /data/warlog.db /data/warlog-new.db
+        /data/warlog.db /data/warlog-new.db <CHAT_ID>
 
     $ cd /path/to/volume
     $ mv warlog.db warlog.db.old && mv warlog-new.db warlog.db

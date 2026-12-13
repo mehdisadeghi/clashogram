@@ -1,4 +1,4 @@
-"""Clash of Clans war moniting for telegram channels."""
+"""Clash of Clans war monitoring for telegram channels."""
 
 __version__ = '0.10.0'
 

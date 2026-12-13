@@ -14,7 +14,8 @@ RUN_ARGS = --name $(CONTAINER) --restart=always --env-file=$(HOST_ENV) \
 	   -v $(HOST_DATA):/data $(IMAGE):latest --warlog /data/warlog.db
 
 .PHONY: help lint test verify build clean run dryrun i18n docker deploy \
-	k8s k8s-deploy k8s-logs k8s-status
+	k8s k8s-deploy k8s-logs k8s-status \
+	release-patch release-minor release-major release-publish
 
 help:
 	@grep -E '^[a-z0-9-]+:' Makefile | cut -d: -f1
@@ -54,6 +55,24 @@ deploy: docker
 	docker push $(IMAGE):$(VERSION)
 	docker push $(IMAGE):latest
 	ssh $(HOST) 'docker pull $(IMAGE):latest && docker rm -f $(CONTAINER); docker run -d $(RUN_ARGS)'
+
+# Each release-* target bumps clashogram/__init__.py, runs make verify,
+# commits "Release vX.Y.Z" and creates the annotated tag.
+# On NixOS run these inside `nix develop`: the uvx ruff fallback cannot
+# execute there, and verify fails before anything is touched.
+release-patch:
+	@scripts/release.sh patch
+
+release-minor:
+	@scripts/release.sh minor
+
+release-major:
+	@scripts/release.sh major
+
+# Pushes the current branch and the tag matching __version__. The tag is
+# what makes CI build and push the versioned multiarch images.
+release-publish:
+	@scripts/release.sh publish
 
 # The namespace has to exist before anything in it, and `apply -f k8s/`
 # walks the directory alphabetically, so deployment.yaml can come first.
